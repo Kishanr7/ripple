@@ -192,8 +192,19 @@ test('validator rejects unused technologies, unused references and invalid part 
 
 test('link check enforces PDF bounds for all citations sharing a document', async () => {
   const refs = { first: data.sources.lee, second: data.sources.rgb }
-  await checkLinks(refs, async () => 13)
+  let requests = 0
+  await checkLinks(refs, async () => { requests++; return 13 })
+  assert.equal(requests, 1)
   await assert.rejects(checkLinks(refs, async () => 12), /second: Page 13/)
+  for (const page of ['0','-1','1.5','invalid','']) {
+    const invalid = { url: 'https://example.org/lighting.pdf#page=' + page }
+    await assert.rejects(checkLinks({invalid}, async () => 20), /outside PDF/)
+  }
+})
+
+test('link check reports non-success HTTP status without reaching the network', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }))
+  await assert.rejects(checkLinks({ cell: data.sources.cell }), /cell: HTTP 404/)
 })
 
 test('reject missing nodes, sources, reasons and cycles', () => {

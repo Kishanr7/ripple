@@ -27,6 +27,21 @@ The offline validator checks IDs, reference types, missing nodes, unused technol
 
 For a live check, install Poppler's `pdfinfo` on your PATH and run `node validate.mjs --links`. This contacts the URLs in the file and checks each PDF page number against the document length. Review changed URLs before running it on a contribution.
 
+The engine tests compare every subset of the 14 switches (16,384 cases) with a separate bottom-up calculation. That calculation starts with the remaining technologies, adds jobs and designs whose requirements are met, and stops when nothing changes. Running it again with first choices only identifies results that needed a substitute.
+
+### Optional browser checks
+
+With the server running, use Node 20+ and an installed Chrome. The following PowerShell example keeps test tools outside the directory served by Python.
+
+```powershell
+$tools = Join-Path $env:TEMP 'ripple-browser-checks'
+npm install --prefix $tools --ignore-scripts playwright-core@1.65.0 axe-core@4.10.3
+$env:NODE_PATH = Join-Path $tools 'node_modules'
+node browser-check.cjs
+```
+
+Set `RIPPLE_BROWSER` to `msedge` for Edge, or `firefox` or `webkit` for the corresponding Playwright browser binaries. Use `RIPPLE_PORT` if serving on a different port. The checks exercise every switch, compare evidence links with the data, and cover touch, keyboard, accessibility, history, sharing and recovery after a failed data request.
+
 ## How the model works
 
 [lighting.json](lighting.json) contains the complete model. Keys are stable IDs. Each edge points from a design to a job it needs, or from a job to a provider. A provider can itself be a design.
