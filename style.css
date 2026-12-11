@@ -1,4 +1,8 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+#loading{text-align:center;margin:16vh auto;padding:0 20px}
+#loading p{margin-bottom:16px}
+#loading a{color:var(--lav)}
 :root{color-scheme:dark;--paper:#f6f4ff;--muted:#b2b1c4;--lav:#c3afff;--line:#ffffff1b;--serif:Georgia,'Times New Roman',serif;font:16px/1.5 'Segoe UI',Arial,sans-serif;background:#0a0a13;color:var(--paper)}
 body{margin:0;min-height:100vh;isolation:isolate;background:radial-gradient(ellipse 85% 58% at 50% 32%,#1c1934 0%,#10111f 58%,transparent 100%)}
 body:before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:64vh;opacity:.55;background-image:radial-gradient(1px 1px at 25% 62%,#fcfcff,transparent),radial-gradient(1px 1px at 75% 24%,#dcd4ff,transparent),radial-gradient(1.5px 1.5px at 38% 12%,#979bd8,transparent);background-size:167px 149px,117px 181px,279px 203px;mask-image:linear-gradient(transparent,#000 50%,transparent)}
@@ -80,7 +84,8 @@ em{color:var(--lav);font-weight:400}
 aside{padding:12px 18px;color:#ffe1aa;background:#ffcf7911;border-radius:15px;font-size:14px;max-width:850px;margin:0 auto 20px}
 aside a{color:inherit}
 #boundary{margin:0 auto 12px}
-#help,#reset,#try{min-height:44px}
+#help,#reset,#try,#share,.close{min-height:44px}
+.close{min-width:44px}
 .switch{position:relative}
 .hint{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:195px;max-width:100%;padding:8px 10px;border-radius:10px;box-shadow:0 4px 16px #0006;background:#423a61;color:#fff;font:400 13px/1.35 'Segoe UI',sans-serif;white-space:normal;pointer-events:none}
 .switch:focus,.light:focus-visible{z-index:3}

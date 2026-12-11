@@ -1,10 +1,10 @@
 import { evaluate } from './engine.mjs'
-import { parseOff } from './off.mjs'
+import { parseOff, shareURL } from './off.mjs'
+import { validate } from './model.mjs'
 import { illustration, icon } from './art.mjs'
 
 const $ = selector => document.querySelector(selector)
-const model = await fetch('./lighting.json').then(r => r.json())
-const ids = Object.keys(model.technologies)
+let model, ids, switches
 const states = { working: 'Working', failed: 'Failed', saved: 'Saved', removed: 'Removed' }
 let removed = new Set()
 let results, shareText, shareTimer
@@ -23,7 +23,7 @@ function hint(button, id) {
   button.setAttribute('aria-describedby', tip.id)
   button.append(tip)
 }
-const switches = ids.map(id => {
+function createSwitch(id) {
   const button = make('button', 'switch')
   button.innerHTML = icon(id)
   button.append(make('span', '', model.technologies[id]))
@@ -36,9 +36,9 @@ const switches = ids.map(id => {
   }
   $('#controls').append(button)
   return button
-})
+}
 
-for (const [id, spec] of Object.entries(model.designs)) {
+function createLight(id, spec) {
   const button = make('button', 'light')
   button.id = 'light-' + id
   const scene = make('div', 'scene')
@@ -101,6 +101,7 @@ function update(write) {
 }
 
 function readLink() {
+  $('#evidence').close()
   removed = parseOff(location.search, ids)
   update(false)
 }
@@ -114,13 +115,16 @@ $('#try').onclick = () => {
   $('#lights').scrollIntoView({ block: 'nearest' })
 }
 $('#share').onclick = async () => {
-  const message = shareText + ' ' + location.href
+  const current = results
+  const message = shareText + ' ' + shareURL(location.href, ids, removed)
   try {
     await navigator.clipboard.writeText(message)
+    if (results !== current) return
     $('#share span').textContent = 'Copied!'
     clearTimeout(shareTimer)
     shareTimer = setTimeout(() => { $('#share span').textContent = 'Share' }, 2200)
   } catch {
+    if (results !== current) return
     $('#manual').hidden = false
     $('#manual input').value = message
     $('#manual input').select()
@@ -203,4 +207,19 @@ for (const dialog of document.querySelectorAll('dialog')) {
     if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) dialog.close()
   })
 }
-readLink()
+try {
+  const response = await fetch('./lighting.json')
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  model = await response.json()
+  validate(model)
+  ids = Object.keys(model.technologies)
+  switches = ids.map(createSwitch)
+  for (const [id, spec] of Object.entries(model.designs)) createLight(id, spec)
+  readLink()
+  $('#loading').hidden = true
+  $('main').hidden = false
+  $('nav').hidden = false
+} catch (error) {
+  $('#loading p').textContent = 'Ripple couldn’t load the lighting model. Reload the page or check lighting.json with the validator.'
+  console.error('Ripple startup failed', error.message)
+}

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { validate, checkLinks } from './validate.mjs'
-import { parseOff } from './off.mjs'
+import { parseOff, shareURL } from './off.mjs'
 import { evaluate } from './engine.mjs'
 
 const data = JSON.parse(readFileSync(new URL('./lighting.json', import.meta.url)))
@@ -102,6 +102,25 @@ test('off ignores empty, unknown, and repeated IDs', () => {
   for (const query of ['', '?off=', '?off=constructor,unknown']) assert.equal(parseOff(query, ids).size, 0)
 })
 
+test('shares contain only known removals in file order, without other URL data', () => {
+  const ids = Object.keys(data.technologies)
+  const base = 'https://example.org/demo/?off=unknown&other=private#note'
+  const chosen = new Set(['blue','bad','glass'])
+  const link = shareURL(base, ids, chosen)
+  assert.equal(link, 'https://example.org/demo/?off=glass%2Cblue')
+  assert.deepEqual([...parseOff(new URL(link).search, ids)], ['glass','blue'])
+  assert.equal(shareURL(base, ids, new Set()), 'https://example.org/demo/')
+})
+
+test('validator rejects missing hints and non-web evidence links', () => {
+  const copy = structuredClone(data)
+  delete copy.hints.lcd
+  assert.throws(() => validate(copy), /Missing hint for lcd/)
+  copy.hints.lcd = data.hints.lcd
+  copy.sources.fill.url = 'file:///test.pdf'
+  assert.throws(() => validate(copy), /Invalid source/)
+})
+
 // Bottom-up reachability, once with all options and once with only first choices.
 function reachable(removed, primaryOnly) {
   const live = new Set(Object.keys(data.technologies).filter(id => !removed.includes(id)))
@@ -119,20 +138,44 @@ function reachable(removed, primaryOnly) {
   return live
 }
 
+function checkAllNodes(removed) {
+  const live = reachable(removed, false), primary = reachable(removed, true)
+  const { nodes, designs, parts } = evaluate(data, removed)
+  const expected = [...Object.keys(data.technologies), ...Object.keys(data.capabilities), ...Object.keys(data.designs)]
+  assert.equal(nodes.size, expected.length)
+  for (const id of expected) {
+    const state = removed.includes(id) ? 'removed' : primary.has(id) ? 'working' : live.has(id) ? 'saved' : 'failed'
+    const result = nodes.get(id)
+    assert.equal(result.state, state, id + ' with ' + removed)
+    const spec = data.capabilities[id] ?? data.designs[id]
+    if (!spec) continue
+    if (spec.any) assert.equal(result.provider, spec.any.find(edge => live.has(edge.id))?.id)
+    if (spec.incomplete) assert.equal(Boolean(result.limit), !live.has(id))
+    assert.equal(result.steps.length, (spec.any ?? spec.all).length)
+    for (const step of result.steps) assert.equal(step.node, nodes.get(step.node.id))
+  }
+  assert.ok(designs.every(n => !n.part) && parts.every(n => n.part))
+  return live
+}
+
 test('least fixed point agrees for every node at baseline, every single and every pair', () => {
   const ids = Object.keys(data.technologies)
   const cases = [[], ...ids.map(id => [id]), ...ids.flatMap((id,i) => ids.slice(i+1).map(other => [id,other]))]
   const outages = []
   for (const removed of cases) {
-    const live = reachable(removed, false), primary = reachable(removed, true)
-    const actual = run(...removed)
-    for (const id of [...ids, ...Object.keys(data.capabilities), ...Object.keys(data.designs)]) {
-      const state = removed.includes(id) ? 'removed' : primary.has(id) ? 'working' : live.has(id) ? 'saved' : 'failed'
-      assert.equal(actual.get(id).state, state, id + ' with ' + removed)
-    }
+    const live = checkAllNodes(removed)
     if (!live.has('lcd')) outages.push(removed)
   }
   assert.deepEqual(outages, [['glass','plastic'], ['phosphors','blue'], ['phosphors','colors']])
+})
+
+test('all larger removal sets agree on outcomes, selected providers, trace and evidence limits', () => {
+  const ids = Object.keys(data.technologies)
+  function combinations(start, removed) {
+    if (removed.length > 2) checkAllNodes(removed)
+    for (let i = start; i < ids.length; i++) combinations(i + 1, [...removed, ids[i]])
+  }
+  combinations(0, [])
 })
 
 test('validator rejects unused technologies, unused references and invalid part flags', () => {

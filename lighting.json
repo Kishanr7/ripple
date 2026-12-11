@@ -13,8 +13,12 @@
       "url": "https://www.lamptech.co.uk/Documents/Brochures/Sylvania%20-%20Technical%20Manual%20-%20FL%20-%20198x%20CH.pdf#page=7"
     },
     "lee": {
-      "title": "S. Y. Lee · LCD TV backlights, cold cathodes, pp. 6–7",
+      "title": "S. Y. Lee · LCD TV backlights, cold cathodes, p. 6",
       "url": "https://catalogimages.wiley.com/images/db/pdf/0470699671.C01.pdf#page=6"
+    },
+    "glow": {
+      "title": "S. Y. Lee · LCD TV backlights, phosphor emission, p. 7",
+      "url": "https://catalogimages.wiley.com/images/db/pdf/0470699671.C01.pdf#page=7"
     },
     "eizo": {
       "title": "EIZO · The Advantages of Medical LCD Monitors with LED Backlights, p. 2",
@@ -213,7 +217,7 @@
         {"id": "cold", "why": "Voltage across the hollow electrodes accelerates electrons inside the tube.", "sources": ["lee"]},
         {"id": "seal", "why": "A narrow glass tube contains the gas and mercury.", "sources": ["lee"]},
         {"id": "uv", "why": "Mercury vapor supplies ultraviolet light inside the backlight lamp.", "sources": ["lee"]},
-        {"id": "convert", "why": "Phosphors on the tube wall turn the ultraviolet light into a visible glow.", "sources": ["lee"]}
+        {"id": "convert", "why": "Phosphors on the inside of the tube absorb ultraviolet light and glow.", "sources": ["lee", "glow"]}
       ]
     },
     "white": {

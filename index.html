@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0c15">
   <title>Ripple · Light after dark</title>
@@ -15,13 +17,17 @@
         <ellipse cx="22" cy="25" rx="20" ry="10"/><ellipse cx="22" cy="18" rx="14" ry="7.5"/><ellipse cx="22" cy="11" rx="7.5" ry="4.5"/>
       </svg>Ripple
     </div>
-    <nav>
+    <nav hidden>
       <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.9q-1 .4-1 2M12 16.8v.2"/></svg>How it works</button>
       <button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 13v6q0 2 2 2h12q2 0 2-2v-6"/></svg><span>Share</span></button>
     </nav>
     <label id="manual" hidden>Copy your result and link<input readonly></label>
   </header>
-  <main>
+  <div id="loading" role="status">
+    <p>Loading Ripple… If it stays here, open the app through a local web server.</p>
+    <a href="">Reload</a> · <a href="./README.md">Setup instructions</a>
+  </div>
+  <main hidden>
     <div class="intro">
       <h1>Light after <em>dark</em></h1>
       <p>Remove a technology to see what goes dark. Tap a design to see why.</p>

@@ -3,3 +3,13 @@ export function parseOff(search, knownIds) {
   const values = new URLSearchParams(search).getAll('off').flatMap(value => value.split(','))
   return new Set(values.filter(id => id && valid.has(id)))
 }
+
+export function shareURL(base, knownIds, removed) {
+  const url = new URL(base)
+  url.search = ''
+  url.hash = ''
+  url.username = url.password = ''
+  const off = knownIds.filter(id => removed.has(id))
+  if (off.length) url.searchParams.set('off', off.join(','))
+  return url.href
+}
