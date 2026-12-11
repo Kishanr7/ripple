@@ -1,0 +1,166 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { validate, checkLinks } from './validate.mjs'
+import { parseOff } from './off.mjs'
+import { evaluate } from './engine.mjs'
+
+const data = JSON.parse(readFileSync(new URL('./lighting.json', import.meta.url)))
+const run = (...removed) => evaluate(data, removed).nodes
+
+test('all designs work at baseline and every edge validates', () => {
+  validate(data)
+  assert.ok([...run().values()].every(node => node.state === 'working'))
+})
+
+test('vacuum takes over from bulb gas fill', () => {
+  const nodes = run('gas')
+  assert.equal(nodes.get('bulb').state, 'saved')
+  assert.equal(nodes.get('protect').provider, 'vacuum')
+  assert.equal(run('vacuum').get('bulb').state, 'working')
+})
+
+test('UV LEDs save the LCD after losing both blue LEDs and mercury discharge', () => {
+  assert.equal(run('blue').get('backlight').provider, 'strip')
+  assert.equal(run('blue').get('lcd').state, 'saved')
+  assert.equal(run('mercury').get('lcd').state, 'working')
+  const both = run('blue', 'mercury')
+  assert.equal(both.get('lcd').state, 'saved')
+  assert.equal(both.get('backlight').provider, 'uv-white')
+  assert.equal(run('blue', 'mercury', 'uv-led').get('lcd').state, 'failed')
+  assert.deepEqual(run('mercury', 'blue', 'blue'), run('blue', 'mercury'))
+})
+
+test('losing tungsten wire takes down the fluorescent tube via its hot cathode', () => {
+  const nodes = run('coil')
+  let current = nodes.get('tube')
+  for (const id of ['hot', 'cathode', 'heat', 'coil']) {
+    assert.equal(current.state, 'failed')
+    const step = current.steps.find(s => s.node.id === id)
+    assert.ok(step.why && step.sources[0].url)
+    current = step.node
+  }
+  assert.equal(current.state, 'removed')
+  assert.equal(nodes.get('strip').state, 'working')
+})
+
+test('plastic saves the cell and LCD when glass loss breaks the bulb and both tubes', () => {
+  const nodes = run('glass')
+  for (const id of ['crystals','lcd']) assert.equal(nodes.get(id).state, 'saved')
+  for (const id of ['bulb','tube','strip']) assert.equal(nodes.get(id).state, 'failed')
+  assert.equal(nodes.get('sandwich').provider, 'plastic')
+  assert.equal(run('glass','plastic').get('lcd').state, 'failed')
+  for (const id of ['white','rgb','backlight']) assert.equal(nodes.get(id).state, 'working')
+})
+
+test('carbon replaces tungsten only in the bulb', () => {
+  const nodes = run('coil')
+  assert.equal(nodes.get('filament').provider, 'carbon')
+  assert.equal(nodes.get('bulb').state, 'saved')
+  assert.equal(nodes.get('heat').state, 'failed')
+  assert.equal(run('coil','carbon').get('filament').provider, 'platinum')
+  assert.equal(run('coil','carbon','platinum').get('bulb').state, 'failed')
+})
+
+test('backlight exhaustion carries a sourced limitation', () => {
+  assert.equal(run('blue').get('backlight').limit, undefined)
+  assert.equal(run('mercury', 'blue').get('backlight').limit, undefined)
+  const { limit } = run('phosphors', 'blue').get('backlight')
+  assert.match(limit.note, /xenon/)
+  assert.ok(limit.source.url)
+})
+
+test('phosphor loss disables three backlight options, leaving only RGB', () => {
+  const nodes = run('phosphors')
+  assert.deepEqual(Object.keys(data.designs).filter(id => nodes.get(id).state === 'failed'), ['tube','strip','white','uv-white'])
+  assert.equal(nodes.get('backlight').provider, 'rgb')
+  assert.equal(nodes.get('lcd').state, 'saved')
+})
+
+test('each electrode technology is needed only on its own branch', () => {
+  const hot = run('oxide'), cold = run('hollow')
+  for (const id of ['emit','cathode','tube']) {
+    assert.equal(hot.get(id).state, 'failed')
+    assert.equal(cold.get(id).state, 'working')
+  }
+  for (const id of ['cold','strip']) {
+    assert.equal(cold.get(id).state, 'failed')
+    assert.equal(hot.get(id).state, 'working')
+  }
+})
+
+test('losing red and green alone affects only RGB, and parts are counted separately', () => {
+  const { designs, parts } = evaluate(data, ['colors'])
+  assert.equal(designs.length, 7)
+  assert.deepEqual(parts.map(p => p.id), ['cathode','crystals'])
+  assert.deepEqual(designs.filter(n => n.state !== 'working').map(n => n.id), ['rgb'])
+})
+
+test('off ignores empty, unknown, and repeated IDs', () => {
+  const ids = Object.keys(data.technologies)
+  assert.deepEqual([...parseOff('?off=,bad,blue%2Cblue,,&off=coil,blue&x=oxide', ids)], ['blue','coil'])
+  for (const query of ['', '?off=', '?off=constructor,unknown']) assert.equal(parseOff(query, ids).size, 0)
+})
+
+// Bottom-up reachability, once with all options and once with only first choices.
+function reachable(removed, primaryOnly) {
+  const live = new Set(Object.keys(data.technologies).filter(id => !removed.includes(id)))
+  const available = edge => live.has(edge.id)
+  let size
+  do {
+    size = live.size
+    for (const [id, { any }] of Object.entries(data.capabilities)) {
+      if (primaryOnly ? available(any[0]) : any.some(available)) live.add(id)
+    }
+    for (const [id, { all }] of Object.entries(data.designs)) {
+      if (all.every(available)) live.add(id)
+    }
+  } while (size !== live.size)
+  return live
+}
+
+test('least fixed point agrees for every node at baseline, every single and every pair', () => {
+  const ids = Object.keys(data.technologies)
+  const cases = [[], ...ids.map(id => [id]), ...ids.flatMap((id,i) => ids.slice(i+1).map(other => [id,other]))]
+  const outages = []
+  for (const removed of cases) {
+    const live = reachable(removed, false), primary = reachable(removed, true)
+    const actual = run(...removed)
+    for (const id of [...ids, ...Object.keys(data.capabilities), ...Object.keys(data.designs)]) {
+      const state = removed.includes(id) ? 'removed' : primary.has(id) ? 'working' : live.has(id) ? 'saved' : 'failed'
+      assert.equal(actual.get(id).state, state, id + ' with ' + removed)
+    }
+    if (!live.has('lcd')) outages.push(removed)
+  }
+  assert.deepEqual(outages, [['glass','plastic'], ['phosphors','blue'], ['phosphors','colors']])
+})
+
+test('validator rejects unused technologies, unused references and invalid part flags', () => {
+  const copy = structuredClone(data)
+  copy.technologies.orphan = 'Orphan'
+  assert.throws(() => validate(copy), /Unused technology/)
+  delete copy.technologies.orphan
+  copy.sources.orphan = copy.sources.lee
+  assert.throws(() => validate(copy), /Unused source/)
+  delete copy.sources.orphan
+  copy.designs.tube.part = 'yes'
+  assert.throws(() => validate(copy), /Invalid part/)
+})
+
+test('link check enforces PDF bounds for all citations sharing a document', async () => {
+  const refs = { first: data.sources.lee, second: data.sources.rgb }
+  await checkLinks(refs, async () => 13)
+  await assert.rejects(checkLinks(refs, async () => 12), /second: Page 13/)
+})
+
+test('reject missing nodes, sources, reasons and cycles', () => {
+  for (const [change, pattern] of [
+    [{ id: 'missing' }, /Missing node/], [{ sources: [] }, /Missing sources/],
+    [{ sources: ['unknown'] }, /Invalid source/], [{ why: '' }, /Missing reason/],
+    [{ id: 'cathode' }, /Cycle/]
+  ]) {
+    const copy = structuredClone(data)
+    Object.assign(copy.capabilities.heat.any[0], change)
+    assert.throws(() => validate(copy), pattern)
+  }
+})

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0c15">
+  <title>Ripple · Light after dark</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23bbabff' stroke-width='2'%3E%3Cellipse cx='16' cy='20' rx='15' ry='8'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='6'/%3E%3Cellipse cx='16' cy='12' rx='6' ry='4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <ellipse cx="22" cy="25" rx="20" ry="10"/><ellipse cx="22" cy="18" rx="14" ry="7.5"/><ellipse cx="22" cy="11" rx="7.5" ry="4.5"/>
+      </svg>Ripple
+    </div>
+    <nav>
+      <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.9q-1 .4-1 2M12 16.8v.2"/></svg>How it works</button>
+      <button id="share"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 13v6q0 2 2 2h12q2 0 2-2v-6"/></svg><span>Share</span></button>
+    </nav>
+    <label id="manual" hidden>Copy your result and link<input readonly></label>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Light after <em>dark</em></h1>
+      <p>Remove a technology to see what goes dark. Tap a design to see why.</p>
+    </div>
+    <section id="lights" aria-label="Lighting designs"></section>
+    <div class="readout">
+      <span class="rule"></span><p id="summary" role="status"></p><span class="rule"></span>
+    </div>
+    <aside id="boundary" hidden></aside>
+    <section id="parts" aria-label="Parts, counted separately"><h2>Parts</h2></section>
+    <section class="tray" aria-labelledby="remove-title">
+      <div class="tray-head">
+        <h2 id="remove-title">Remove a technology</h2>
+        <span id="removed"></span>
+        <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .9 6M4 4v6h6"/></svg>Reset</button>
+      </div>
+      <div id="controls"></div>
+      <div class="find">
+        <span>Featured find</span>
+        <p>Without phosphor coatings, both fluorescent lamps and both phosphor LEDs go dark. Only RGB LEDs keep the LCD lit in this model.</p>
+        <button id="try">Try it →</button>
+      </div>
+    </section>
+    <footer>Removing a technology means these designs stop working in our model. It doesn’t mean they were never invented.</footer>
+  </main>
+  <dialog id="evidence" aria-labelledby="result-title">
+    <button class="close" aria-label="Close">×</button>
+    <span class="status" id="verdict"></span>
+    <h2 id="result-title"></h2>
+    <p id="result-hint"></p>
+    <p id="reason"></p>
+    <aside id="detail-limit" hidden></aside>
+    <h3>What it needs</h3>
+    <div id="chain"></div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close">×</button>
+    <h2 id="guide-title">How it works</h2>
+    <p>Tap a technology to remove it. Tap again to bring it back. Remove phosphor coatings and RGB saves the LCD. Then remove blue LEDs. None of the four backlights in this model can light the screen.</p>
+    <h3>Read the lights</h3>
+    <p><span class="status" data-state="working">Working</span> Every job still has its first choice.</p>
+    <p><span class="status" data-state="saved">Saved</span> A substitute takes over, even several steps down the chain.</p>
+    <p><span class="status" data-state="failed">Failed</span> At least one job has no option left.</p>
+    <h3>What counts?</h3>
+    <p>A design needs every job on its list. Any one of the technologies listed for a job can do it. We try them in file order. That order is a modeling choice.</p>
+    <p>This model covers electric lighting only. We assume power, drive circuits and other unlisted parts are available. We count seven designs. The two parts are checked separately. A part can still be available when something else stops the lamp or screen.</p>
+    <p>Substitutes represent different versions of a design. We check each job separately, without testing whether specific parts fit together or perform equally well.</p>
+    <p>Sealed glass covers lamp envelopes and the glass plates of the LCD cell. Phosphor coatings include different kinds used in tubes and LEDs. The backlight list is incomplete. Removing one entry affects only the uses shown here. This experiment makes no predictions about what people would invent.</p>
+    <h3>Check the evidence</h3>
+    <p>Open any design for its full chain and sources. We flag connections supported only indirectly as “Limited evidence”.</p>
+    <h3>Contribute</h3>
+    <p>Edit <a href="./lighting.json">lighting.json</a>, give each connection a reason and a source, then run the <a href="./README.md">validator and tests</a>. Open a pull request explaining the change.</p>
+  </dialog>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+{
+  "sources": {
+    "bc": {
+      "title": "BC Construction Electrician · Incandescent lamps, PDF p. 29",
+      "url": "https://bctradesmodules.gov.bc.ca/sites/bctradesmodules.gov.bc.ca/files/module_pdf/L2H1_2017.pdf#page=29"
+    },
+    "mit": {
+      "title": "MIT OpenCourseWare · Kinetic Theory, pp. 1–2",
+      "url": "https://ocw.mit.edu/courses/res-tll-004-stem-concept-videos-fall-2013/8c1231a5718a10930bdaa8781df2a4f2_MITRES_TLL-004F13_KineTheo.pdf#page=2"
+    },
+    "sylvania": {
+      "title": "Sylvania · Lamp glass and electrodes, p. 5",
+      "url": "https://www.lamptech.co.uk/Documents/Brochures/Sylvania%20-%20Technical%20Manual%20-%20FL%20-%20198x%20CH.pdf#page=7"
+    },
+    "lee": {
+      "title": "S. Y. Lee · LCD TV backlights, cold cathodes, pp. 6–7",
+      "url": "https://catalogimages.wiley.com/images/db/pdf/0470699671.C01.pdf#page=6"
+    },
+    "eizo": {
+      "title": "EIZO · The Advantages of Medical LCD Monitors with LED Backlights, p. 2",
+      "url": "https://www.eizoglobal.com/support/db/files/technical_information/radiforce/WP12-002.pdf#page=2"
+    },
+    "doe": {
+      "title": "U.S. Department of Energy · LED Basics",
+      "url": "https://www.energy.gov/cmei/ssl/led-basics"
+    },
+    "nobel": {
+      "title": "Royal Swedish Academy of Sciences · Efficient blue light-emitting diodes leading to bright and energy-saving white light sources",
+      "url": "https://www.nobelprize.org/uploads/2018/06/advanced-physicsprize2014.pdf#page=3"
+    },
+    "fill": {
+      "title": "BC Construction Electrician · Bulb parts and gas fill, PDF p. 30",
+      "url": "https://bctradesmodules.gov.bc.ca/sites/bctradesmodules.gov.bc.ca/files/module_pdf/L2H1_2017.pdf#page=30"
+    },
+    "uv": {
+      "title": "Sylvania · Fluorescent Lamps Technical Manual, p. 4",
+      "url": "https://www.lamptech.co.uk/Documents/Brochures/Sylvania%20-%20Technical%20Manual%20-%20FL%20-%20198x%20CH.pdf#page=6"
+    },
+    "emitter": {
+      "title": "Sylvania · Emitter material, p. 6",
+      "url": "https://www.lamptech.co.uk/Documents/Brochures/Sylvania%20-%20Technical%20Manual%20-%20FL%20-%20198x%20CH.pdf#page=8"
+    },
+    "xenon": {
+      "title": "S. Y. Lee · LCD TV backlights, xenon surface lamps, p. 12",
+      "url": "https://catalogimages.wiley.com/images/db/pdf/0470699671.C01.pdf#page=12"
+    },
+    "rgb": {
+      "title": "S. Y. Lee · LCD TV backlights, LED combinations, p. 13",
+      "url": "https://catalogimages.wiley.com/images/db/pdf/0470699671.C01.pdf#page=13"
+    },
+    "yellow": {
+      "title": "EIZO · White LEDs, p. 6",
+      "url": "https://www.eizoglobal.com/support/db/files/technical_information/radiforce/WP12-002.pdf#page=6"
+    },
+    "carbon": {
+      "title": "U.S. Department of Energy · The History of the Light Bulb",
+      "url": "https://www.energy.gov/articles/history-light-bulb"
+    },
+    "cell": {
+      "title": "US20020154264A1 · Display panel, laminated substrate, liquid crystal cell and method of manufacturing laminated substrate",
+      "url": "https://patents.google.com/patent/US20020154264A1/en#:~:text=Surrounding%20portions%20of%20the%20two%20glass%20substrates"
+    },
+    "plastic": {
+      "title": "US5742006A · Electric cell with plastic substrates, Fig. 1 and description",
+      "url": "https://patents.google.com/patent/US5742006A/en#:~:text=Cell%201%2C%20of%20which%20only%20a%20peripheral%20part"
+    },
+    "platinum": {
+      "title": "Henry Schroeder · History of Electric Light, p. 47",
+      "url": "https://www.gutenberg.org/files/68326/old/68326-h/68326-h.htm#Page_47"
+    }
+  },
+  "technologies": {
+    "glass": "Sealed glass",
+    "plastic": "Plastic plates",
+    "coil": "Tungsten wire",
+    "carbon": "Carbon filaments",
+    "platinum": "Platinum wire",
+    "gas": "Bulb gas fill",
+    "vacuum": "Vacuum bulbs",
+    "oxide": "Emitter coatings",
+    "hollow": "Hollow electrodes",
+    "mercury": "Mercury discharge",
+    "phosphors": "Phosphor coatings",
+    "blue": "Blue LEDs",
+    "colors": "Red & green LEDs",
+    "uv-led": "UV LEDs"
+  },
+  "capabilities": {
+    "seal": {
+      "name": "Seal the lamp while letting light out",
+      "any": [
+        {"id": "glass", "why": "A sealed glass envelope keeps the chosen conditions inside the lamp.", "sources": ["bc", "sylvania", "lee"]}
+      ]
+    },
+    "heat": {
+      "name": "Heat the coating on a wire coil",
+      "any": [
+        {"id": "coil", "why": "The tungsten coil supports the emitter and carries the preheating current.", "sources": ["sylvania", "emitter"]}
+      ]
+    },
+    "protect": {
+      "name": "Protect the hot filament",
+      "any": [
+        {"id": "gas", "why": "Gas slows filament evaporation. Lamps of 40 watts or more often use nitrogen and argon.", "sources": ["bc", "fill"]},
+        {"id": "vacuum", "why": "Removing the air protects the hot filament from oxygen.", "sources": ["mit", "carbon"]}
+      ]
+    },
+    "hot": {
+      "name": "Feed electrons into the tube from hot ends",
+      "any": [
+        {"id": "cathode", "why": "The heated, coated electrodes supply electrons to the discharge.", "sources": ["emitter"]}
+      ]
+    },
+    "uv": {
+      "name": "Produce ultraviolet light inside a tube",
+      "any": [
+        {"id": "mercury", "why": "A mercury vapor discharge emits ultraviolet light.", "sources": ["lee", "uv"]}
+      ]
+    },
+    "convert": {
+      "name": "Turn light into longer wavelengths",
+      "any": [
+        {"id": "phosphors", "why": "Different phosphors can absorb ultraviolet or blue light and re-emit it at longer wavelengths.", "sources": ["uv", "nobel"]}
+      ]
+    },
+    "make-blue": {
+      "name": "Produce blue light directly",
+      "any": [
+        {"id": "blue", "why": "The blue diode supplies blue light for mixing or conversion.", "sources": ["nobel"]}
+      ]
+    },
+    "add-colors": {
+      "name": "Produce red and green light directly",
+      "any": [
+        {"id": "colors", "why": "Separate red and green diodes provide the other two colors for mixing.", "sources": ["doe", "rgb"]}
+      ]
+    },
+    "modulate": {
+      "name": "Control how much light passes through",
+      "any": [
+        {"id": "crystals", "why": "Liquid crystal cells control the light that gets through the panel.", "sources": ["eizo"]}
+      ]
+    },
+    "backlight": {
+      "name": "Light the screen from behind",
+      "any": [
+        {"id": "white", "why": "A blue LED paired with a yellow phosphor can provide white light behind an LCD.", "sources": ["rgb"]},
+        {"id": "strip", "why": "A slim cold-cathode fluorescent lamp can light the LCD instead.", "sources": ["lee", "eizo"]},
+        {"id": "rgb", "why": "Clusters of red, green and blue LEDs can also backlight an LCD.", "sources": ["rgb"]},
+        {"id": "uv-white", "why": "An LCD can use a white backlight made with an ultraviolet LED and RGB phosphor.", "sources": ["rgb"]}
+      ],
+      "incomplete": {
+        "note": "These four options leave out xenon flat lamps. DOE also describes hybrid white light from phosphor and single-color LEDs, without specifying an LCD backlight.",
+        "source": "xenon",
+        "additional": ["doe"]
+      }
+    },
+    "filament": {
+      "name": "Make a filament glow",
+      "any": [
+        {"id": "coil", "why": "A tungsten filament can be a straight wire, a coil or a coiled coil.", "sources": ["fill"]},
+        {"id": "carbon", "why": "Edison’s team made incandescent bulbs with carbonized cotton filaments.", "sources": ["carbon"]},
+        {"id": "platinum", "why": "In Edison’s experimental lamps, electric current heated platinum to a glow. Schroeder reports increased light output after repeated heating.", "sources": ["platinum"]}
+      ]
+    },
+    "sandwich": {
+      "name": "Hold liquid crystal between two plates",
+      "any": [
+        {"id": "glass", "why": "Two glass substrates are sealed around the liquid crystal layer.", "sources": ["cell"]},
+        {"id": "plastic", "why": "A sealing frame holds liquid crystal between two flexible plates that can be made of plastic.", "sources": ["plastic"]}
+      ]
+    },
+    "emit": {
+      "name": "Release electrons when heated",
+      "any": [
+        {"id": "oxide", "why": "A coating of barium, calcium and other oxides releases electrons freely at about 800 °C.", "sources": ["emitter"]}
+      ]
+    },
+    "cold": {
+      "name": "Supply electrons without a heated coil",
+      "any": [
+        {"id": "hollow", "why": "The cold-cathode lamp has hollow electrodes at both ends.", "sources": ["lee"]}
+      ]
+    },
+    "make-uv": {
+      "name": "Produce ultraviolet light with a diode",
+      "any": [
+        {"id": "uv-led", "why": "One white LED backlight uses an ultraviolet LED with red, green and blue phosphor.", "sources": ["rgb"]}
+      ]
+    }
+  },
+  "designs": {
+    "bulb": {
+      "name": "Incandescent bulb",
+      "all": [
+        {"id": "filament", "why": "Electric current heats the filament until it glows.", "sources": ["carbon"]},
+        {"id": "protect", "why": "Removing air or filling the bulb with inert gas prevents oxidation. A gas fill also slows evaporation.", "sources": ["carbon", "bc"]},
+        {"id": "seal", "why": "The glass bulb isolates the filament from outside air.", "sources": ["bc", "mit"]}
+      ]
+    },
+    "tube": {
+      "name": "Fluorescent tube",
+      "all": [
+        {"id": "hot", "why": "During starting, current heats the electrodes so their coating releases electrons.", "sources": ["emitter"]},
+        {"id": "seal", "why": "Standard fluorescent lamps use soft lime-soda glass for a low-pressure mercury vapor discharge.", "sources": ["uv", "sylvania"]},
+        {"id": "uv", "why": "The mercury discharge supplies ultraviolet light to the tube wall.", "sources": ["uv"]},
+        {"id": "convert", "why": "The inner coating turns ultraviolet radiation into useful visible light.", "sources": ["uv"]}
+      ]
+    },
+    "strip": {
+      "name": "Cold-cathode lamp",
+      "all": [
+        {"id": "cold", "why": "Voltage across the hollow electrodes accelerates electrons inside the tube.", "sources": ["lee"]},
+        {"id": "seal", "why": "A narrow glass tube contains the gas and mercury.", "sources": ["lee"]},
+        {"id": "uv", "why": "Mercury vapor supplies ultraviolet light inside the backlight lamp.", "sources": ["lee"]},
+        {"id": "convert", "why": "Phosphors on the tube wall turn the ultraviolet light into a visible glow.", "sources": ["lee"]}
+      ]
+    },
+    "white": {
+      "name": "Phosphor LED",
+      "all": [
+        {"id": "make-blue", "why": "A blue diode excites the phosphor and supplies the blue part of the white light.", "sources": ["yellow", "nobel"]},
+        {"id": "convert", "why": "The yellow glow from the phosphor mixes with the remaining blue to look white.", "sources": ["yellow"]}
+      ]
+    },
+    "uv-white": {
+      "name": "UV phosphor LED",
+      "all": [
+        {"id": "make-uv", "why": "The LED in this white light source supplies ultraviolet light.", "sources": ["rgb"]},
+        {"id": "convert", "why": "The ultraviolet LED is paired with red, green and blue phosphor to make white light.", "sources": ["rgb"]}
+      ]
+    },
+    "rgb": {
+      "name": "RGB light",
+      "all": [
+        {"id": "make-blue", "why": "Blue is one of the three colors mixed to make white here.", "sources": ["doe"]},
+        {"id": "add-colors", "why": "Red and green LEDs complete the three-color mix.", "sources": ["doe"]}
+      ]
+    },
+    "lcd": {
+      "name": "LCD screen",
+      "all": [
+        {"id": "backlight", "why": "This LCD forms images by controlling the light from a backlight.", "sources": ["eizo"]},
+        {"id": "modulate", "why": "To form an image, the panel must vary the light reaching the viewer.", "sources": ["eizo"]}
+      ]
+    },
+    "cathode": {
+      "name": "Hot cathode",
+      "all": [
+        {"id": "heat", "why": "In this electrode, a heated tungsten coil carries an electron-emitting coating.", "sources": ["sylvania", "emitter"]},
+        {"id": "emit", "why": "The coating baked onto the electrode emits electrons when heated.", "sources": ["emitter"]}
+      ],
+      "part": true
+    },
+    "crystals": {
+      "name": "Liquid crystal cell",
+      "all": [
+        {"id": "sandwich", "why": "The two substrates enclose a sealed layer of liquid crystal.", "sources": ["cell", "plastic"]}
+      ],
+      "part": true
+    }
+  },
+  "hints": {
+    "glass": "Encloses lamps or holds liquid crystal.",
+    "plastic": "Flexible plates for a liquid crystal cell.",
+    "coil": "Makes a glowing wire or holds an emitter coating.",
+    "carbon": "Glowing threads used in early bulbs.",
+    "platinum": "Wire that glowed in experimental lamps.",
+    "gas": "Slows loss of material from the hot wire.",
+    "vacuum": "Keeps oxygen away by removing air.",
+    "oxide": "Release electrons when heated.",
+    "hollow": "Supply electrons in a cold-cathode tube.",
+    "mercury": "Mercury vapor gives off ultraviolet light.",
+    "phosphors": "Turn blue or ultraviolet light into other colors.",
+    "blue": "Supply blue light for mixing or conversion.",
+    "colors": "Add two colors to blue to make white.",
+    "uv-led": "Supply ultraviolet light for a white LED.",
+    "bulb": "An electric current makes a wire or thread glow.",
+    "tube": "Heated ends supply electrons to the tube.",
+    "strip": "A slim lamp with hollow electrodes at each end.",
+    "white": "Blue light mixes with a yellow glow to make white.",
+    "uv-white": "Ultraviolet light and a coating make white light.",
+    "rgb": "Red, green and blue light mix to make white.",
+    "lcd": "Controls light from behind to form an image.",
+    "cathode": "A heated coating releases electrons.",
+    "crystals": "Two plates hold a layer that controls light."
+  }
+}
