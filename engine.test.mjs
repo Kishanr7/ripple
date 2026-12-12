@@ -67,8 +67,15 @@ test('carbon replaces tungsten only in the bulb', () => {
   assert.equal(nodes.get('filament').provider, 'carbon')
   assert.equal(nodes.get('bulb').state, 'saved')
   assert.equal(nodes.get('heat').state, 'failed')
-  assert.equal(run('coil','carbon').get('filament').provider, 'platinum')
-  assert.equal(run('coil','carbon','platinum').get('bulb').state, 'failed')
+  assert.equal(run('coil','carbon').get('bulb').state, 'failed')
+})
+
+test('experimental platinum lamps are a sourced gap, not a substitute', () => {
+  assert.equal(run('coil').get('filament').limit, undefined)
+  const { limit } = run('coil', 'carbon').get('filament')
+  assert.match(limit.note, /platinum/)
+  assert.match(limit.source.title, /Schroeder/)
+  assert.ok(!('platinum' in data.technologies))
 })
 
 test('backlight exhaustion carries a sourced limitation', () => {
