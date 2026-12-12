@@ -22,7 +22,9 @@ Share copies a result and a link. On a local server, the link points to the publ
 
 ## Host
 
-The site is plain static files with relative paths, served from the repository root. On GitHub, open Settings → Pages and deploy from the `main` branch, folder `/ (root)`. Any static host works if it serves `.mjs` files as JavaScript.
+In GitHub Settings → Pages, select **GitHub Actions** as the deployment source. The [Pages workflow](.github/workflows/pages.yml) runs validation, engine tests and Chrome, Edge, Firefox and WebKit checks on pull requests to `main` and on pushes to `main`. Pull requests only run checks. A successful push or manual run on `main` deploys the tested static files. If a check fails, the previous deployment stays live.
+
+Add new runtime files to the workflow's static site list. Other static hosts can serve the same files with JavaScript MIME support for `.mjs`.
 
 ## Check the model
 
