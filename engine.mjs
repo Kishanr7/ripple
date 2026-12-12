@@ -38,3 +38,14 @@ export function evaluate(model, removed = []) {
   Object.keys(model.capabilities).forEach(visit)
   return { nodes, designs: designs.filter(d => !d.part), parts: designs.filter(d => d.part) }
 }
+
+// A first-choice provider may itself rely on a substitute deeper in the chain.
+export function substitutions(node) {
+  if (node.state !== 'saved') return []
+  if (node.kind === 'design') return node.steps.flatMap(step => substitutions(step.node))
+  const preferred = node.steps[0].node
+  const selected = node.steps.find(step => step.node.id === node.provider).node
+  const changes = substitutions(selected)
+  if (selected.id !== preferred.id) changes.unshift({ preferred, selected })
+  return changes
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { validate, checkLinks } from './validate.mjs'
 import { parseOff, shareURL } from './off.mjs'
-import { evaluate } from './engine.mjs'
+import { evaluate, substitutions } from './engine.mjs'
 
 const data = JSON.parse(readFileSync(new URL('./lighting.json', import.meta.url)))
 const run = (...removed) => evaluate(data, removed).nodes
@@ -51,6 +51,15 @@ test('plastic saves the cell and LCD when glass loss breaks the bulb and both tu
   assert.equal(nodes.get('sandwich').provider, 'plastic')
   assert.equal(run('glass','plastic').get('lcd').state, 'failed')
   for (const id of ['white','rgb','backlight']) assert.equal(nodes.get(id).state, 'working')
+})
+
+test('LCD explanations follow the actual substitutions in both branches', () => {
+  const changes = (...removed) => substitutions(run(...removed).get('lcd'))
+    .map(({ preferred, selected }) => [preferred.id, selected.id])
+  assert.deepEqual(changes('glass'), [['glass', 'plastic']])
+  assert.deepEqual(changes('glass', 'phosphors'), [['white', 'rgb'], ['glass', 'plastic']])
+  assert.deepEqual(changes('glass', 'blue', 'mercury'), [['white', 'uv-white'], ['glass', 'plastic']])
+  assert.deepEqual(changes('glass', 'plastic'), [])
 })
 
 test('carbon replaces tungsten only in the bulb', () => {
@@ -147,6 +156,11 @@ function checkAllNodes(removed) {
     const state = removed.includes(id) ? 'removed' : primary.has(id) ? 'working' : live.has(id) ? 'saved' : 'failed'
     const result = nodes.get(id)
     assert.equal(result.state, state, id + ' with ' + removed)
+    const changes = substitutions(result)
+    assert.equal(changes.length > 0, state === 'saved')
+    for (const { preferred, selected } of changes) {
+      assert.ok(!live.has(preferred.id) && live.has(selected.id))
+    }
     const spec = data.capabilities[id] ?? data.designs[id]
     if (!spec) continue
     if (spec.any) assert.equal(result.provider, spec.any.find(edge => live.has(edge.id))?.id)

@@ -67,6 +67,9 @@ async function desktop(browser) {
   assert.equal(await page.locator('dialog[open]').count(), 0)
   await page.goto(url + '?off=glass,,glass,unknown&other=omit#fragment')
   await page.waitForSelector('#light-lcd[data-state=saved]')
+  await page.click('#light-lcd')
+  assert.equal(await page.textContent('#reason'), 'Using Plastic plates instead of Sealed glass.')
+  await page.keyboard.press('Escape')
   // Avoid writing to the machine's clipboard during automated tests.
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: async text => { window.copied = text } }, configurable: true
@@ -82,6 +85,14 @@ async function desktop(browser) {
   await page.goto(message.split(' ').at(-1))
   await page.waitForSelector('#light-lcd[data-state=saved]')
   assert.equal(await page.locator('#lights [data-state=failed]').count(), 3)
+  await toggle('phosphors').click()
+  await page.click('#light-lcd')
+  assert.deepEqual((await page.textContent('#reason')).split('\n'), [
+    'Using RGB light instead of Phosphor LED.',
+    'Using Plastic plates instead of Sealed glass.'
+  ])
+  await page.keyboard.press('Escape')
+  await toggle('phosphors').click()
   await page.route('**/lighting.json', route => route.fulfill({ status: 503, body: 'offline' }))
   await page.reload()
   assert.match(await page.textContent('#loading p'), /couldn’t load/)

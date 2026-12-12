@@ -1,4 +1,4 @@
-import { evaluate } from './engine.mjs'
+import { evaluate, substitutions } from './engine.mjs'
 import { parseOff, shareURL } from './off.mjs'
 import { validate } from './model.mjs'
 import { illustration, icon } from './art.mjs'
@@ -172,10 +172,11 @@ function tree(node) {
 }
 function explain(node) {
   if (node.state === 'working') return node.part ? 'This part is available even if another requirement stops the design that uses it.' : 'Every requirement is met. Follow each step to its source.'
-  if (node.state === 'saved' && node.provider) {
-    return 'Using ' + results.nodes.get(node.provider).name + ' instead of ' + node.steps[0].node.name + '.'
+  if (node.state === 'saved') {
+    return substitutions(node).map(({ preferred, selected }) =>
+      'Using ' + selected.name + ' instead of ' + preferred.name + '.'
+    ).join('\n')
   }
-  if (node.state === 'saved') return node.steps.filter(s => s.node.state === 'saved').map(s => explain(s.node)).join('\n')
   const paths = []
   function trace(n, names) {
     if (n.state === 'removed') paths.push([n.name, ...names].join(' → '))
