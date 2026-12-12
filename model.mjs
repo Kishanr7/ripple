@@ -24,8 +24,9 @@ export function validate(model) {
       const leaf = group === 'technologies'
       check(nonempty(leaf ? spec : spec?.name), 'Missing name for ' + id)
       check(spec.part === undefined || (group === 'designs' && typeof spec.part === 'boolean'), 'Invalid part flag on ' + id)
-      const edges = leaf ? [] : group === 'designs' ? spec.all : spec.any
-      check(leaf || (Array.isArray(edges) && edges.length && !(spec.all && spec.any)), 'Invalid requirements for ' + id)
+      const design = group === 'designs'
+      const edges = leaf ? [] : design ? spec.all : spec.any
+      check(leaf || (Array.isArray(edges) && edges.length && !Object.hasOwn(spec, design ? 'any' : 'all')), 'Invalid requirements for ' + id)
       if (spec.incomplete !== undefined) {
         check(group === 'capabilities' && nonempty(spec.incomplete?.note), 'Invalid limitation on ' + id)
         checkSource(spec.incomplete.source, id)
@@ -64,8 +65,15 @@ export function validate(model) {
     visiting.delete(id)
     seen.add(id)
   }
-  nodes.forEach((_, id) => visit(id))
+  // Only counted designs are roots. Follow every option, including unused spares.
+  for (const [id, spec] of Object.entries(model.designs)) {
+    if (!spec.part) visit(id)
+  }
+  const unreachable = [...nodes.keys()].filter(id => !seen.has(id))
+  // Preserve specific errors for cycles and invalid edges in disconnected branches.
+  for (const id of unreachable) visit(id)
   for (const id of Object.keys(model.technologies)) check(used.has(id), 'Unused technology ' + id)
+  check(!unreachable.length, 'Unreachable from counted designs: ' + unreachable.join(', '))
   for (const key of Object.keys(model.sources)) check(cited.has(key), 'Unused source ' + key)
   for (const [id, node] of nodes) {
     if (node.group !== 'capabilities') check(nonempty(model.hints?.[id]), 'Missing hint for ' + id)

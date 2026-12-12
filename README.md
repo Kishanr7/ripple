@@ -68,6 +68,6 @@ Sealed glass includes lamp envelopes and the glass plates of a liquid crystal ce
    {"id":"carbon","why":"Edison’s team made incandescent bulbs with carbonized cotton filaments.","sources":["carbon"]}
    ```
 
-3. Connect the new node to its users. For substitutes, put the preferred provider first. Set `"thin": true` on an indirectly supported edge. For a known gap in coverage, add `incomplete` with a `note` and `source` key to the capability, as in `backlight`.
+3. Connect the new node to its users. Every part, capability and technology must be reachable from a counted design, including through fallback options. Use only `all` on designs and parts, and only `any` on capabilities. Put the preferred provider first. Set `"thin": true` on an indirectly supported edge. For a known gap in coverage, add `incomplete` with a `note` and `source` key to the capability, as in `backlight`.
 4. Add a removal case in [engine.test.mjs](engine.test.mjs). Run both checks and review the affected chains in the app. New technologies and designs get fallback graphics. Custom artwork lives in [art.mjs](art.mjs).
 5. [Open a pull request](https://github.com/Kishanr7/ripple/compare) describing the evidence, assumptions and changes in outcomes.

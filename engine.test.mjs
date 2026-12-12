@@ -192,6 +192,34 @@ test('all larger removal sets agree on outcomes, selected providers, trace and e
   combinations(0, [])
 })
 
+test('validator rejects the wrong requirement field even when it is falsy', () => {
+  for (const value of [false, 0, '', null, [], undefined]) {
+    const copy = structuredClone(data)
+    copy.designs.bulb.any = value
+    assert.throws(() => validate(copy), /Invalid requirements for bulb/)
+    delete copy.designs.bulb.any
+    copy.capabilities.heat.all = value
+    assert.throws(() => validate(copy), /Invalid requirements for heat/)
+  }
+})
+
+test('disconnected parts and their dependencies cannot validate each other', () => {
+  const copy = structuredClone(data)
+  copy.designs.tube.all = copy.designs.tube.all.filter(edge => edge.id !== 'hot')
+  assert.throws(() => validate(copy), error => {
+    assert.match(error.message, /Unreachable/)
+    for (const id of ['hot','cathode','heat','emit','oxide']) assert.match(error.message, new RegExp('\\b' + id + '\\b'))
+    assert.doesNotMatch(error.message, /\bcoil\b/) // The bulb still uses tungsten.
+    return true
+  })
+})
+
+test('validator rejects a disconnected capability even if its provider is used elsewhere', () => {
+  const copy = structuredClone(data)
+  copy.capabilities.orphan = structuredClone(copy.capabilities.heat)
+  assert.throws(() => validate(copy), /Unreachable.*orphan/)
+})
+
 test('validator rejects unused technologies, unused references and invalid part flags', () => {
   const copy = structuredClone(data)
   copy.technologies.orphan = 'Orphan'
