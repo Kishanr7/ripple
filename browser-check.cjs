@@ -144,7 +144,7 @@ async function mobile(browser) {
   const box = await page.locator('#boundary').boundingBox()
   assert.ok(box && box.y + box.height <= 812)
   assert.match(await page.textContent('#boundary'), /The evidence ends here/)
-  for (const selector of ['#help','#reset','#try']) {
+  for (const selector of ['#help','#reset','#try','#start']) {
     const button = await page.locator(selector).boundingBox()
     assert.ok(button.height >= 44, selector)
   }

@@ -93,7 +93,9 @@ function update(write) {
   shareText = summary + (saved ? ' ' + saved + ' saved by a substitute.' : '')
   $('#summary').textContent = shareText
   showLimit($('#boundary'), limit)
-  $('#try').textContent = off.length === 1 && removed.has(featured) ? 'See why →' : off.length ? 'Try alone →' : 'Try it →'
+  const showing = off.length === 1 && removed.has(featured)
+  $('#try').textContent = showing ? 'See why →' : off.length ? 'Try alone →' : 'Try it →'
+  $('#start').textContent = showing ? 'See why the tube fails →' : off.length ? 'Try tungsten wire alone →' : 'Start with tungsten wire →'
   $('#reset').disabled = !off.length
   $('#removed').textContent = off.length ? off.length + ' removed' : ''
   clearTimeout(shareTimer)
@@ -108,7 +110,7 @@ function readLink() {
 }
 window.addEventListener('popstate', readLink)
 $('#reset').onclick = () => { removed.clear(); update(true) }
-$('#try').onclick = () => {
+$('#try').onclick = $('#start').onclick = () => {
   if (removed.size === 1 && removed.has(featured)) return inspect(results.nodes.get('tube'))
   removed.clear()
   removed.add(featured)
