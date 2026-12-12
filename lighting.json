@@ -69,7 +69,7 @@
       "url": "https://patents.google.com/patent/US5742006A/en#:~:text=Cell%201%2C%20of%20which%20only%20a%20peripheral%20part"
     },
     "platinum": {
-      "title": "Henry Schroeder · History of Electric Light, p. 47",
+      "title": "Henry Schroeder · History of Electric Light, pp. 47–48",
       "url": "https://www.gutenberg.org/files/68326/old/68326-h/68326-h.htm#Page_47"
     }
   },
@@ -78,7 +78,6 @@
     "plastic": "Plastic plates",
     "coil": "Tungsten wire",
     "carbon": "Carbon filaments",
-    "platinum": "Platinum wire",
     "gas": "Bulb gas fill",
     "vacuum": "Vacuum bulbs",
     "oxide": "Emitter coatings",
@@ -163,9 +162,12 @@
       "name": "Make a filament glow",
       "any": [
         {"id": "coil", "why": "A tungsten filament can be a straight wire, a coil or a coiled coil.", "sources": ["fill"]},
-        {"id": "carbon", "why": "Edison’s team made incandescent bulbs with carbonized cotton filaments.", "sources": ["carbon"]},
-        {"id": "platinum", "why": "In Edison’s experimental lamps, electric current heated platinum to a glow. Schroeder reports increased light output after repeated heating.", "sources": ["platinum"]}
-      ]
+        {"id": "carbon", "why": "Edison’s team made incandescent bulbs with carbonized cotton filaments.", "sources": ["carbon"]}
+      ],
+      "incomplete": {
+        "note": "Edison’s 1879 experimental lamps heated platinum wire to a glow. Schroeder describes them as experiments: one short-circuited itself, and the work led to the carbon lamp. This model does not count platinum as a working substitute.",
+        "source": "platinum"
+      }
     },
     "sandwich": {
       "name": "Hold liquid crystal between two plates",
@@ -269,7 +271,6 @@
     "plastic": "Flexible plates for a liquid crystal cell.",
     "coil": "Makes a glowing wire or holds an emitter coating.",
     "carbon": "Glowing threads used in early bulbs.",
-    "platinum": "Wire that glowed in experimental lamps.",
     "gas": "Slows loss of material from the hot wire.",
     "vacuum": "Keeps oxygen away by removing air.",
     "oxide": "Release electrons when heated.",

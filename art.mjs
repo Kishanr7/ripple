@@ -1,6 +1,5 @@
 const paths = {
   plastic: 'M2 9 15 3l7 5-13 6zM2 14l7 5 13-6M2 18l7 5 13-6',
-  platinum: 'M2 17h5V8a5 5 0 0 1 10 0v9h5M2 21h7V10m13 11h-7V10',
   oxide: 'M12 3 2 9l10 5 10-5zM2 13l10 5 10-5M2 17l10 5 10-5',
   hollow: 'M3 3v11q0 4 4 4t4-4V3zM7 18v4M14 3v11q0 4 3.5 4t3.5-4V3zM17.5 18v4M5 6h4m7 0h3',
   'uv-led': 'M6 16h12m-11 0v-6a5 5 0 0 1 10 0v6M10 17v5m4-5v4M2 8h2m16 0h2M3 4l2 2m16-2-2 2',
