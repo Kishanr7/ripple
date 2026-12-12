@@ -145,8 +145,9 @@ async function mobile(browser) {
   assert.ok(box && box.y + box.height <= 812)
   assert.match(await page.textContent('#boundary'), /The evidence ends here/)
   for (const selector of ['#help','#reset','#try','#start']) {
-    const button = await page.locator(selector).boundingBox()
-    assert.ok(button.height >= 44, selector)
+    // Firefox can lose precision when Playwright subtracts viewport coordinates.
+    const height = await page.locator(selector).evaluate(el => el.getBoundingClientRect().height)
+    assert.ok(height >= 44, `${selector} is ${height}px tall, expected at least 44px`)
   }
   for (const id of designs) {
     await page.tap('#light-' + id)
