@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { validate, checkLinks } from './validate.mjs'
-import { parseOff, shareURL } from './off.mjs'
+import { parseOff, shareBase, shareURL } from './off.mjs'
 import { evaluate, substitutions } from './engine.mjs'
 
 const data = JSON.parse(readFileSync(new URL('./lighting.json', import.meta.url)))
@@ -11,6 +11,16 @@ const run = (...removed) => evaluate(data, removed).nodes
 test('all designs work at baseline and every edge validates', () => {
   validate(data)
   assert.ok([...run().values()].every(node => node.state === 'working'))
+})
+
+test('featured find: without tungsten, carbon saves the bulb and only the tube fails', () => {
+  const nodes = run('coil')
+  assert.equal(nodes.get('bulb').state, 'saved')
+  assert.equal(nodes.get('filament').provider, 'carbon')
+  assert.equal(nodes.get('cathode').state, 'failed')
+  const { designs } = evaluate(data, ['coil'])
+  assert.deepEqual(designs.filter(n => n.state === 'failed').map(n => n.id), ['tube'])
+  assert.deepEqual(designs.filter(n => n.state === 'saved').map(n => n.id), ['bulb'])
 })
 
 test('vacuum takes over from bulb gas fill', () => {
@@ -126,6 +136,15 @@ test('shares contain only known removals in file order, without other URL data',
   assert.equal(link, 'https://example.org/demo/?off=glass%2Cblue')
   assert.deepEqual([...parseOff(new URL(link).search, ids)], ['glass','blue'])
   assert.equal(shareURL(base, ids, new Set()), 'https://example.org/demo/')
+})
+
+test('shares from a local server use the public address', () => {
+  const site = 'https://kishanr7.github.io/ripple/'
+  for (const local of ['http://127.0.0.1:4831/?off=coil', 'http://localhost:8000/', 'http://ripple.localhost/', 'http://[::1]:4831/'])
+    assert.equal(shareBase(local, site), site)
+  assert.equal(shareBase('https://kishanr7.github.io/ripple/?off=coil', site), 'https://kishanr7.github.io/ripple/?off=coil')
+  assert.equal(shareBase('https://example.org/fork/', site), 'https://example.org/fork/')
+  assert.equal(shareBase('http://127.0.0.1:4831/', undefined), 'http://127.0.0.1:4831/')
 })
 
 test('validator rejects missing hints and non-web evidence links', () => {

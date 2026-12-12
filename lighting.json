@@ -244,7 +244,7 @@
       ]
     },
     "lcd": {
-      "name": "LCD screen",
+      "name": "Backlit LCD",
       "all": [
         {"id": "backlight", "why": "This LCD forms images by controlling the light from a backlight.", "sources": ["eizo"]},
         {"id": "modulate", "why": "To form an image, the panel must vary the light reaching the viewer.", "sources": ["eizo"]}

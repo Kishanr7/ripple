@@ -2,7 +2,13 @@
 
 Remove a technology and follow the consequences through seven electric lighting designs and two parts. Everything runs locally in the browser. There is no build step, API key or narrator.
 
-## Run
+**Live:** [kishanr7.github.io/ripple](https://kishanr7.github.io/ripple/). Start with [removing tungsten wire](https://kishanr7.github.io/ripple/?off=coil).
+
+## How it works
+
+Ripple covers electric lighting only and assumes power is available. Remove a technology and every design that needs it is recalculated, using a substitute where the cited sources support one.
+
+## Run locally
 
 From this folder, serve the files over HTTP with Python 3.
 
@@ -12,7 +18,11 @@ python -m http.server 4831 --bind 127.0.0.1
 
 Open [Ripple](http://127.0.0.1:4831/). Use Ctrl+C to stop the server. Opening the HTML directly may prevent the browser from loading modules and JSON.
 
-Share copies a result and a URL. For example, [remove phosphor coatings](http://127.0.0.1:4831/?off=phosphors). Localhost links require a server on the recipient's computer. To share across devices, serve this directory on a reachable static host with JavaScript MIME support for `.mjs` files.
+Share copies a result and a link. On a local server, the link points to the public site named by `<link rel="canonical">` in `index.html`, so it works for the recipient. If you host your own copy, change that address.
+
+## Host
+
+The site is plain static files with relative paths, served from the repository root. On GitHub, open Settings → Pages and deploy from the `main` branch, folder `/ (root)`. Any static host works if it serves `.mjs` files as JavaScript.
 
 ## Check the model
 
@@ -27,7 +37,7 @@ The offline validator checks IDs, reference types, missing nodes, unused technol
 
 For a live check, install Poppler's `pdfinfo` on your PATH and run `node validate.mjs --links`. This contacts the URLs in the file and checks each PDF page number against the document length. Review changed URLs before running it on a contribution.
 
-The engine tests compare every subset of the 14 switches (16,384 cases) with a separate bottom-up calculation. That calculation starts with the remaining technologies, adds jobs and designs whose requirements are met, and stops when nothing changes. Running it again with first choices only identifies results that needed a substitute.
+The engine tests compare every subset of the 13 switches (8,192 cases) with a separate bottom-up calculation. That calculation starts with the remaining technologies, adds jobs and designs whose requirements are met, and stops when nothing changes. Running it again with first choices only identifies results that needed a substitute.
 
 ### Optional browser checks
 
@@ -71,3 +81,7 @@ Sealed glass includes lamp envelopes and the glass plates of a liquid crystal ce
 3. Connect the new node to its users. Every part, capability and technology must be reachable from a counted design, including through fallback options. Use only `all` on designs and parts, and only `any` on capabilities. Put the preferred provider first. Set `"thin": true` on an indirectly supported edge. For a known gap in coverage, add `incomplete` with a `note` and `source` key to the capability, as in `backlight`.
 4. Add a removal case in [engine.test.mjs](engine.test.mjs). Run both checks and review the affected chains in the app. New technologies and designs get fallback graphics. Custom artwork lives in [art.mjs](art.mjs).
 5. [Open a pull request](https://github.com/Kishanr7/ripple/compare) describing the evidence, assumptions and changes in outcomes.
+
+## License
+
+[MIT](LICENSE) © 2026 Kishan Rekhadia

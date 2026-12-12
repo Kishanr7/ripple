@@ -1,5 +1,5 @@
 import { evaluate, substitutions } from './engine.mjs'
-import { parseOff, shareURL } from './off.mjs'
+import { parseOff, shareBase, shareURL } from './off.mjs'
 import { validate } from './model.mjs'
 import { illustration, icon } from './art.mjs'
 
@@ -8,6 +8,7 @@ let model, ids, switches
 const states = { working: 'Working', failed: 'Failed', saved: 'Saved', removed: 'Removed' }
 let removed = new Set()
 let results, shareText, shareTimer
+const featured = 'coil'
 
 function make(tag, className, text) {
   const el = document.createElement(tag)
@@ -92,7 +93,7 @@ function update(write) {
   shareText = summary + (saved ? ' ' + saved + ' saved by a substitute.' : '')
   $('#summary').textContent = shareText
   showLimit($('#boundary'), limit)
-  $('#try').textContent = off.length === 1 && removed.has('phosphors') ? 'See why →' : off.length ? 'Try alone →' : 'Try it →'
+  $('#try').textContent = off.length === 1 && removed.has(featured) ? 'See why →' : off.length ? 'Try alone →' : 'Try it →'
   $('#reset').disabled = !off.length
   $('#removed').textContent = off.length ? off.length + ' removed' : ''
   clearTimeout(shareTimer)
@@ -108,15 +109,16 @@ function readLink() {
 window.addEventListener('popstate', readLink)
 $('#reset').onclick = () => { removed.clear(); update(true) }
 $('#try').onclick = () => {
-  if (removed.size === 1 && removed.has('phosphors')) return inspect(results.nodes.get('lcd'))
+  if (removed.size === 1 && removed.has(featured)) return inspect(results.nodes.get('tube'))
   removed.clear()
-  removed.add('phosphors')
+  removed.add(featured)
   update(true)
   $('#lights').scrollIntoView({ block: 'nearest' })
 }
 $('#share').onclick = async () => {
   const current = results
-  const message = shareText + ' ' + shareURL(location.href, ids, removed)
+  const base = shareBase(location.href, document.querySelector('link[rel=canonical]')?.href)
+  const message = shareText + ' ' + shareURL(base, ids, removed)
   try {
     await navigator.clipboard.writeText(message)
     if (results !== current) return
