@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-motion data-buttons="arrow">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0b0c15">
+  <meta name="theme-color" content="#0f0f0f">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
   <title>Ripple · Light after dark</title>
   <meta name="description" content="Remove a technology and see which electric lighting designs stop working, with a cited source for every connection.">
   <meta property="og:type" content="website">
@@ -15,14 +17,17 @@
   <meta property="og:image" content="https://kishanr7.github.io/ripple/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ripple with tungsten wire removed: the fluorescent tube has failed and carbon filaments save the incandescent bulb.">
+  <meta property="og:image:alt" content="Ripple shows seven working designs under a glowing bulb, from an incandescent lamp to a backlit LCD.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23bbabff' stroke-width='2'%3E%3Cellipse cx='16' cy='20' rx='15' ry='8'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='6'/%3E%3Cellipse cx='16' cy='12' rx='6' ry='4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23dafa9c' stroke-width='2'%3E%3Cellipse cx='16' cy='20' rx='15' ry='8'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='6'/%3E%3Cellipse cx='16' cy='12' rx='6' ry='4'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="canonical" href="https://kishanr7.github.io/ripple/">
+  <link rel="preload" href="./assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/motion/motion.css">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header>
+  <header class="nav">
+    <a class="skip" href="#controls">Skip to switches</a>
     <div class="brand">
       <svg viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
         <ellipse cx="22" cy="25" rx="20" ry="10"/><ellipse cx="22" cy="18" rx="14" ry="7.5"/><ellipse cx="22" cy="11" rx="7.5" ry="4.5"/>
@@ -36,34 +41,49 @@
   </header>
   <div id="loading" role="status">
     <p>Loading Ripple… If it stays here, open the app through a local web server.</p>
-    <a href="">Reload</a> · <a href="https://github.com/Kishanr7/ripple#readme">Setup instructions</a>
+    <a href="./">Reload</a> · <a href="https://github.com/Kishanr7/ripple#readme">Setup instructions</a>
   </div>
-  <main hidden>
-    <div class="intro">
-      <h1>Light after <em>dark</em></h1>
-      <p>Remove a technology to see what goes dark. Tap a design to see why.</p>
-      <button id="start">Start with tungsten wire →</button>
-    </div>
-    <section id="lights" aria-label="Lighting designs"></section>
-    <div class="readout">
-      <span class="rule"></span><p id="summary" role="status"></p><span class="rule"></span>
-    </div>
-    <aside id="boundary" hidden></aside>
-    <section id="parts" aria-label="Parts, counted separately"><h2>Parts</h2></section>
-    <section class="tray" aria-labelledby="remove-title">
-      <div class="tray-head">
-        <h2 id="remove-title">Remove a technology</h2>
-        <span id="removed"></span>
-        <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .9 6M4 4v6h6"/></svg>Reset</button>
+  <main class="wrap" hidden>
+    <section class="experiment" aria-labelledby="experiment-title">
+      <div class="hero" data-enter>
+        <div class="hero__media">
+          <img src="assets/img/photo-f108310139.jpg" alt="" width="1280" height="853" fetchpriority="high"
+            srcset="assets/img/photo-f108310139-500.jpg 500w, assets/img/photo-f108310139-960.jpg 960w, assets/img/photo-f108310139.jpg 1280w"
+            sizes="(max-width: 650px) 100vw, 72vw">
+        </div>
+        <div class="intro">
+          <h1 id="experiment-title" data-enter-whole>Light after dark</h1>
+          <p>Remove a technology and see what goes dark. Tap any design to find out why.</p>
+          <button id="start">Start with tungsten wire →</button>
+        </div>
       </div>
-      <div id="controls"></div>
-      <div class="find">
-        <span>Featured find</span>
-        <p>Without tungsten wire, carbon filaments still light the incandescent bulb. The fluorescent tube goes dark because its hot cathode is a tungsten coil.</p>
-        <button id="try">Try it →</button>
+      <div role="group" id="lights" class="app-frame" aria-label="Lighting designs"></div>
+      <div class="readout">
+        <p id="summary" role="status"></p>
+        <aside id="boundary" hidden></aside>
+        <div role="group" id="parts" aria-label="Parts, counted separately"><span class="parts-label">Parts</span></div>
+      </div>
+      <div role="group" class="tray" aria-labelledby="remove-title">
+        <div class="tray-head">
+          <h2 id="remove-title">Remove a technology</h2>
+          <span id="removed"></span>
+          <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .9 6M4 4v6h6"/></svg>Reset</button>
+        </div>
+        <div id="controls" tabindex="-1"></div>
       </div>
     </section>
-    <footer>Removing a technology means these designs stop working in our model. It doesn’t mean they were never invented. <a href="https://github.com/Kishanr7/ripple">Source on GitHub</a></footer>
+    <section class="find" data-moment="word-highlight" aria-label="Featured find">
+      <img src="assets/img/photo-f93359176.jpg" alt="A glowing wire filament" loading="lazy" width="1280" height="1280"
+        srcset="assets/img/photo-f93359176-500.jpg 500w, assets/img/photo-f93359176-960.jpg 960w, assets/img/photo-f93359176.jpg 1280w"
+        sizes="(max-width: 650px) 100vw, 38vw">
+      <p class="mo-wh__text">Without tungsten wire, <strong>carbon filaments</strong> still light the incandescent bulb. The fluorescent tube goes dark because its hot cathode is a tungsten coil.</p>
+      <button id="try">Try it →</button>
+    </section>
+    <footer>
+      <p>Removing a technology means these designs stop working in our model. It doesn’t mean they were never invented.</p>
+      <a href="https://github.com/Kishanr7/ripple">Source on GitHub ↗</a>
+      <small><a class="credits" href="credits.html">Photographs via Wikimedia Commons</a></small>
+    </footer>
   </main>
   <dialog id="evidence" aria-labelledby="result-title">
     <button class="close" aria-label="Close">×</button>

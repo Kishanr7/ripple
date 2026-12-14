@@ -32,7 +32,8 @@ jobs:
       - name: Prepare the static site
         run: |
           mkdir _site
-          cp index.html style.css preview.png lighting.json app.mjs art.mjs engine.mjs model.mjs off.mjs _site/
+          cp index.html credits.html style.css preview.png lighting.json app.mjs art.mjs engine.mjs model.mjs off.mjs _site/
+          cp -R assets _site/
       - name: Install browser test tools
         run: |
           npm install --prefix "$RUNNER_TEMP/checks" --ignore-scripts --no-audit --no-fund playwright-core@1.65.0 axe-core@4.10.3

@@ -10,6 +10,14 @@ let removed = new Set()
 let results, shareText, shareTimer
 const featured = 'coil'
 
+// Retain a shared experiment if fetching or validating the model fails.
+$('#loading a').href = location.href
+
+// Use touch focus for hints without leaving a tooltip behind on a mouse click.
+const root = document.documentElement
+document.addEventListener('pointerdown', event => { root.dataset.input = event.pointerType })
+document.addEventListener('keydown', () => { root.dataset.input = 'keyboard' })
+
 function make(tag, className, text) {
   const el = document.createElement(tag)
   el.className = className
@@ -115,7 +123,8 @@ $('#try').onclick = $('#start').onclick = () => {
   removed.clear()
   removed.add(featured)
   update(true)
-  $('#lights').scrollIntoView({ block: 'nearest' })
+  const smooth = root.dataset.input !== 'keyboard' && matchMedia('(prefers-reduced-motion: no-preference)').matches
+  $('#lights').scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'instant' })
 }
 $('#share').onclick = async () => {
   const current = results
@@ -224,6 +233,11 @@ try {
   $('#loading').hidden = true
   $('main').hidden = false
   $('nav').hidden = false
+  // Start optional motion only once the model has made the interface visible.
+  root.classList.add('m-enter')
+  setTimeout(() => root.classList.add('m-enter-done'), 700)
+  import('./assets/motion/motion.js').catch(() => root.classList.add('m-enter-done'))
+  import('./assets/moments/moments.js').catch(() => root.classList.add('mo-safe'))
 } catch (error) {
   $('#loading p').textContent = 'Ripple couldn’t load the lighting model. Reload the page or check lighting.json with the validator.'
   console.error('Ripple startup failed', error.message)
