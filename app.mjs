@@ -88,7 +88,10 @@ function hint(button, id) {
 function createSwitch(id) {
   const button = make('button', 'switch')
   button.innerHTML = icon(id)
-  button.append(make('span', '', model.technologies[id]))
+  const label = make('span', '', model.technologies[id])
+  label.id = 'label-' + id
+  button.setAttribute('aria-labelledby', label.id)
+  button.append(label)
   hint(button, id)
   button.onclick = () => {
     button.focus({preventScroll:true})
@@ -106,7 +109,13 @@ function createLight(id, spec) {
   button.id = 'light-' + id
   const scene = make('div', 'scene')
   scene.innerHTML = illustration(id)
-  button.append(scene, make('span', 'name', spec.name), make('span', 'status'))
+  // Name the button from the visible label and live state, never the tooltip.
+  const name = make('span', 'name', spec.name)
+  const status = make('span', 'status')
+  name.id = 'label-' + id
+  status.id = 'status-' + id
+  button.setAttribute('aria-labelledby', name.id + ' ' + status.id)
+  button.append(scene, name, status)
   hint(button, id)
   button.onclick = () => inspect(results.nodes.get(id))
   $(spec.part ? '#parts' : '#lights').append(button)

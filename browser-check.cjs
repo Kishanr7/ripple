@@ -29,10 +29,24 @@ async function accessibility(page) {
   assert.deepEqual(violations, [])
 }
 
+async function checkAccessibleNames(page) {
+  await page.keyboard.press('Tab')
+  for (const id of [...ids, ...designs]) {
+    const button = page.locator('[aria-describedby="hint-' + id + '"]')
+    const name = model.technologies[id] ??
+      model.designs[id].name + ' ' + await button.locator('.status').textContent()
+    const named = page.getByRole('button', { name, exact: true })
+    await button.focus()
+    assert.ok(await button.locator('.hint').isVisible(), id)
+    assert.equal(await named.count(), 1, 'Name with visible hint: ' + id)
+    await page.keyboard.press('Escape')
+    assert.equal(await named.count(), 1, 'Name after dismissal: ' + id)
+  }
+}
+
 async function checkHints(page) {
   const button = page.locator('.switch').nth(ids.indexOf('vacuum'))
   const hint = button.locator('.hint')
-  await page.keyboard.press('Tab')
   await button.focus()
   await hint.waitFor()
   await page.keyboard.press('Escape')
@@ -94,6 +108,7 @@ async function desktop(browser) {
   assert.equal(await page.locator('.switch').count(), ids.length)
   await accessibility(page)
   await checkColors(page)
+  await checkAccessibleNames(page)
   await checkHints(page)
   const toggle = id => page.locator('.switch').nth(ids.indexOf(id))
   for (const id of ids) {
