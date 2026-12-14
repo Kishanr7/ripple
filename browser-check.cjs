@@ -29,12 +29,72 @@ async function accessibility(page) {
   assert.deepEqual(violations, [])
 }
 
+async function checkHints(page) {
+  const button = page.locator('.switch').nth(ids.indexOf('vacuum'))
+  const hint = button.locator('.hint')
+  await page.keyboard.press('Tab')
+  await button.focus()
+  await hint.waitFor()
+  await page.keyboard.press('Escape')
+  assert.equal(await hint.isVisible(), false)
+  assert.ok(await button.evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Tab')
+  await page.locator('.switch:focus .hint').waitFor()
+  await page.keyboard.press('Escape')
+
+  // Cross the gap in small steps. The adjacent switch must not take over.
+  await button.hover()
+  await hint.waitFor()
+  const box = await hint.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 24 })
+  assert.ok(await hint.isVisible())
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  assert.equal(await page.locator('.switch[aria-pressed=true]').count(), 0)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(350) // Include the next switch's hover delay.
+  assert.equal(await page.locator('.hint:visible').count(), 0)
+  await page.mouse.move(0, 0)
+  await button.hover()
+  await hint.waitFor()
+  await page.mouse.move(0, 0)
+  await hint.waitFor({ state: 'hidden' })
+}
+
+async function checkTextScaling(page) {
+  const sizes = () => page.evaluate(() => ['.intro p', '.switch', '.light .name', '#summary']
+    .map(selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize)))
+  const normal = await sizes()
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  assert.deepEqual(await sizes(), normal.map(size => size * 2))
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 812 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'Horizontal overflow with double text at ' + width)
+    const clipped = await page.locator('.switch, .light, nav button').evaluateAll(elements =>
+      elements.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.innerText))
+    assert.deepEqual(clipped, [], 'Clipped labels with double text at ' + width + ': ' + clipped)
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+  await page.setViewportSize({ width: 375, height: 812 })
+}
+
+async function checkColors(page) {
+  // Literal UI colors belong in the root palette, including hover and narrow-screen rules.
+  const literals = await page.evaluate(async () => {
+    const css = await (await fetch('./style.css')).text()
+    return css.replace(/:root\s*\{[^}]*\}/g, '').match(/#[\da-f]{3,8}\b|\b(?:rgb|hsl)a?\(/gi) ?? []
+  })
+  assert.deepEqual(literals, [])
+}
+
 async function desktop(browser) {
   const page = await pageFor(browser, { viewport: { width: 1366, height: 768 } })
   assert.equal(await page.locator('#parts button').count(), 2)
   assert.equal(await page.locator('#lights button').count(), 7)
   assert.equal(await page.locator('.switch').count(), ids.length)
   await accessibility(page)
+  await checkColors(page)
+  await checkHints(page)
   const toggle = id => page.locator('.switch').nth(ids.indexOf(id))
   for (const id of ids) {
     const button = toggle(id)
@@ -121,6 +181,7 @@ function expectedSources(id) {
 async function mobile(browser) {
   const page = await pageFor(browser, { viewport: { width: 375, height: 812 },
     isMobile: browser.browserType() !== firefox, hasTouch: true })
+  await checkTextScaling(page)
   for (const width of [320, 360, 390, 414, 768, 1024, 1100, 1440, 375]) {
     await page.setViewportSize({ width, height: 812 })
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), 'Overflow at ' + width)

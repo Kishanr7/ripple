@@ -16,7 +16,31 @@ $('#loading a').href = location.href
 // Use touch focus for hints without leaving a tooltip behind on a mouse click.
 const root = document.documentElement
 document.addEventListener('pointerdown', event => { root.dataset.input = event.pointerType })
-document.addEventListener('keydown', () => { root.dataset.input = 'keyboard' })
+document.addEventListener('keydown', event => {
+  root.dataset.input = 'keyboard'
+  if (event.key === 'Escape') hideHint()
+})
+
+let activeHint, hintTimer, hoverHint
+function hideHint() {
+  clearTimeout(hintTimer)
+  hintTimer = null
+  activeHint?.classList.remove('show-hint')
+  activeHint = null
+  hoverHint = null
+}
+
+function positionHint() {
+  if (!activeHint) return
+  const tip = activeHint.querySelector('.hint')
+  const box = activeHint.getBoundingClientRect()
+  const center = box.left + box.width / 2
+  const edge = tip.offsetWidth / 2 + 12
+  const x = Math.max(edge, Math.min(center, root.clientWidth - edge))
+  tip.style.left = (x - box.left - activeHint.clientLeft) + 'px'
+  tip.classList.toggle('below', box.top < tip.offsetHeight + 12 && innerHeight - box.bottom > box.top)
+}
+window.addEventListener('resize', positionHint)
 
 function make(tag, className, text) {
   const el = document.createElement(tag)
@@ -31,6 +55,35 @@ function hint(button, id) {
   tip.setAttribute('role', 'tooltip')
   button.setAttribute('aria-describedby', tip.id)
   button.append(tip)
+  function show() {
+    hideHint()
+    activeHint = button
+    button.classList.add('show-hint')
+    positionHint()
+  }
+  button.addEventListener('focus', () => {
+    if (root.dataset.input !== 'mouse') show()
+  })
+  button.addEventListener('blur', () => {
+    if (activeHint === button) hideHint()
+  })
+  // A stationary pointer can enter another button when Escape removes a hint.
+  // Require real pointer movement before opening a new hover hint.
+  button.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || activeHint === button || hintTimer) return
+    hintTimer = setTimeout(() => {
+      show()
+      hoverHint = button
+    }, 300)
+  })
+  button.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return
+    clearTimeout(hintTimer)
+    hintTimer = null
+    if (hoverHint === button) hideHint()
+  })
+  // Following or clicking the hint must never toggle the switch beneath it.
+  tip.addEventListener('click', event => event.stopPropagation())
 }
 function createSwitch(id) {
   const button = make('button', 'switch')
@@ -42,6 +95,7 @@ function createSwitch(id) {
     if (removed.has(id)) removed.delete(id)
     else removed.add(id)
     update(true)
+    positionHint()
   }
   $('#controls').append(button)
   return button
